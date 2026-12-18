@@ -8,6 +8,9 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: segretario_personale
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,8 +18,8 @@ jobs:
       # Se manca il codice dell'app, il build si ferma invece di compilare l'app di esempio.
       - name: Verifica che il codice dell'app ci sia
         run: |
-          test -f pubspec.yaml || { echo "::error::pubspec.yaml mancante nella radice del repo"; exit 1; }
-          test -f lib/main.dart || { echo "::error::lib/main.dart mancante: il file deve stare nella cartella lib/"; exit 1; }
+          test -f pubspec.yaml || { echo "::error::pubspec.yaml mancante in segretario_personale/"; exit 1; }
+          test -f lib/main.dart || { echo "::error::lib/main.dart mancante: il file deve stare in segretario_personale/lib/"; exit 1; }
           grep -q "SegretarioApp" lib/main.dart || { echo "::error::lib/main.dart non contiene il codice del segretario"; exit 1; }
 
       - name: Setup Java
@@ -53,5 +56,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: segretario-personale-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: segretario_personale/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
