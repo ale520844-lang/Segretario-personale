@@ -12,6 +12,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Se manca il codice dell'app, il build si ferma invece di compilare l'app di esempio.
+      - name: Verifica che il codice dell'app ci sia
+        run: |
+          test -f pubspec.yaml || { echo "::error::pubspec.yaml mancante nella radice del repo"; exit 1; }
+          test -f lib/main.dart || { echo "::error::lib/main.dart mancante: il file deve stare nella cartella lib/"; exit 1; }
+          grep -q "SegretarioApp" lib/main.dart || { echo "::error::lib/main.dart non contiene il codice del segretario"; exit 1; }
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -24,11 +31,16 @@ jobs:
           channel: stable
           cache: true
 
-      # Se nel repo ci sono solo lib/ e pubspec.yaml, genera la cartella android/.
+      # Genera android/ se manca, poi ripristina il tuo lib/ e pubspec.yaml
+      # (flutter create non deve poter sostituire il tuo codice).
       - name: Genera piattaforma Android se mancante
         run: |
           if [ ! -d android ]; then
+            cp -r lib /tmp/lib_backup
+            cp pubspec.yaml /tmp/pubspec_backup.yaml
             flutter create --platforms=android --org com.example --project-name segretario_personale .
+            rm -rf lib && cp -r /tmp/lib_backup lib
+            cp /tmp/pubspec_backup.yaml pubspec.yaml
           fi
 
       - name: Installa dipendenze
